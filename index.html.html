@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retro Alarm Clock</title>
+    <style>
+        :root {
+            --neon-color: #00ff41; /* Verde clássico de terminal */
+            --bg-color: #1a1a1a;
+            --panel-color: #333;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--neon-color);
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            flex-direction: column;
+        }
+
+        /* Container do Relógio */
+        .clock-container {
+            border: 4px solid var(--panel-color);
+            padding: 30px;
+            background: #000;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
+            border-radius: 10px;
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        #time {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px var(--neon-color);
+        }
+
+        /* Controles */
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        input[type="time"] {
+            background: #222;
+            border: 1px solid var(--neon-color);
+            color: var(--neon-color);
+            padding: 10px;
+            font-family: inherit;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        button {
+            background: var(--neon-color);
+            color: #000;
+            border: none;
+            padding: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        button:active {
+            transform: scale(0.95);
+            filter: brightness(0.8);
+        }
+
+        .status {
+            margin-top: 15px;
+            font-size: 0.8rem;
+            min-height: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="clock-container">
+        <div id="time">00:00:00</div>
+        
+        <div class="controls">
+            <input type="time" id="alarmTime">
+            <button onclick="setAlarm()">Definir Alarme</button>
+            <button style="background: #ff4444;" onclick="stopAlarm()">Parar</button>
+        </div>
+
+        <div class="status" id="status"></div>
+    </div>
+
+    <audio id="alarmSound" loop>
+        <source src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" type="audio/ogg">
+    </audio>
+
+    <script>
+        const display = document.getElementById('time');
+        const status = document.getElementById('status');
+        const alarmSound = document.getElementById('alarmSound');
+        let alarmTime = null;
+        let alarmTimeout = null;
+
+        // Atualiza o relógio a cada segundo
+        function updateTime() {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            const s = String(now.getSeconds()).padStart(2, '0');
+            
+            display.innerText = `${h}:${m}:${s}`;
+
+            // Verifica o alarme
+            if (alarmTime === `${h}:${m}`) {
+                ring();
+            }
+        }
+
+        function setAlarm() {
+            const input = document.getElementById('alarmTime').value;
+            if (input) {
+                alarmTime = input;
+                status.innerText = `Alarme definido para: ${alarmTime}`;
+            }
+        }
+
+        function ring() {
+            alarmSound.play();
+            display.style.color = "#ff4444";
+            display.style.textShadow = "0 0 20px #ff4444";
+        }
+
+        function stopAlarm() {
+            alarmSound.pause();
+            alarmSound.currentTime = 0;
+            alarmTime = null;
+            status.innerText = "";
+            display.style.color = "var(--neon-color)";
+            display.style.textShadow = "0 0 10px var(--neon-color)";
+        }
+
+        setInterval(updateTime, 1000);
+    </script>
+</body>
+</html>
